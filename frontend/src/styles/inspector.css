@@ -1,0 +1,523 @@
+/* SPDX-FileCopyrightText: 2026 sunkanwei */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Floating right obsidian-glass Inspector (312px) with Tripo switches, chips, sliders & footer CTA. */
+
+.inspector-drawer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: 312px;
+  border-radius: var(--radius-lg);
+  background: rgba(20, 21, 24, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(20px) saturate(120%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 28;
+}
+
+.inspector-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.inspector-head-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.inspector-head-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.inspector-head-badge.cat-input { background: var(--cat-input); }
+.inspector-head-badge.cat-image { background: var(--cat-image); }
+.inspector-head-badge.cat-model3d { background: var(--cat-model3d); }
+.inspector-head-badge.cat-process { background: var(--cat-process); }
+.inspector-head-badge.cat-output { background: var(--cat-output); }
+
+.inspector-head-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inspector-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspector-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.inspector-quote {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.inspector-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.inspector-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspector-desc {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.inspector-action-row {
+  display: flex;
+  gap: 6px;
+}
+
+.inspector-action-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector-btn-full {
+  flex: 1;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Form fields */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.field-auto-btn {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.field-auto-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.field-auto-btn.is-active {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+}
+
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-well);
+  color: var(--text-primary);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  border-color: var(--border-focus);
+}
+
+/* Custom-styled select with crisp pure-CSS dual-chevron indicator (zero data: URI) */
+.field-select {
+  appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #a1a1aa 50%),
+    linear-gradient(135deg, #a1a1aa 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.field-select.is-invalid-value {
+  border-color: rgba(239, 68, 68, 0.7);
+}
+
+.field-select option {
+  background: #141518;
+  color: var(--text-primary);
+}
+
+.field-textarea {
+  min-height: 74px;
+  resize: vertical;
+  line-height: 1.48;
+}
+
+.field-textarea-compact {
+  min-height: 58px;
+}
+
+/* Tripo inverse-white segmented chip group */
+.inspector-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+}
+
+.inspector-chip-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.inspector-chip-btn:hover:not(.active):not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.inspector-chip-btn.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+  font-weight: 700;
+}
+
+.inspector-chip-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tripo capsule toggle switch (36x20px, replaces native browser checkboxes) */
+.field-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.field-toggle:hover:not(.is-locked) {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: var(--border-strong);
+}
+
+.field-toggle.is-locked {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.field-toggle-label {
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #2d2f35;
+  flex-shrink: 0;
+  transition: background 0.16s ease;
+}
+
+.toggle-switch.is-on {
+  background: var(--accent);
+}
+
+.toggle-switch-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+.toggle-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f4f4f6;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+  pointer-events: none;
+}
+
+.toggle-switch.is-on .toggle-switch-thumb {
+  transform: translateX(16px);
+  background: #111214;
+}
+
+/* Tripo face-limit slider + synced number box */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tripo-slider {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  appearance: none;
+  background: #2d2f35;
+  outline: none;
+  cursor: pointer;
+}
+
+.tripo-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #0b0b0d;
+  box-shadow: 0 0 0 1px rgba(249, 207, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.tripo-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.slider-num-input {
+  width: 82px;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  text-align: right;
+  font-size: 12px;
+}
+
+.slider-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Collapsible advanced parameters section */
+.inspector-advanced {
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.inspector-advanced-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.inspector-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.inspector-advanced-summary:hover {
+  color: var(--text-primary);
+}
+
+.advanced-chevron {
+  transition: transform 0.16s ease;
+}
+
+.inspector-advanced[open] .advanced-chevron {
+  transform: rotate(90deg);
+}
+
+.advanced-count {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.inspector-advanced-body {
+  padding: 4px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Sections, info boxes & part chips */
+.inspector-section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inspector-section-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.info-box {
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.48;
+}
+
+.info-box.warn {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fde68a;
+}
+
+.info-box.error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #fca5a5;
+}
+
+.info-box.neutral {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.inspector-meta-box {
+  font-size: 11px;
+}
+
+.inspector-task-id {
+  margin-top: 4px;
+  word-break: break-all;
+  color: var(--text-muted);
+}
+
+.part-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.part-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 148, 136, 0.45);
+  background: rgba(13, 148, 136, 0.15);
+  color: #5eead4;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.part-chip:hover {
+  background: rgba(13, 148, 136, 0.28);
+  border-color: rgba(13, 148, 136, 0.72);
+}
+
+/* Sticky bottom full-width Tripo yellow CTA footer */
+.inspector-footer {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(16, 17, 20, 0.92);
+  flex-shrink: 0;
+}
+
+.inspector-run-cta {
+  width: 100%;
+  height: 36px;
+  justify-content: center;
+  font-size: 12.5px;
+}

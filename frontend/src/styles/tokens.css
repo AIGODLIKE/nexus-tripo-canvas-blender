@@ -1,0 +1,54 @@
+/* SPDX-FileCopyrightText: 2026 sunkanwei */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Design tokens: pure neutral obsidian studio palette + Tripo #f9cf00 accent discipline. */
+
+:root {
+  /* Obsidian surface ramp (neutral zinc, zero blue cast) */
+  --bg-canvas: #09090b;
+  --bg-dot: #25262c;
+  --bg-surface: #141518;
+  --bg-surface-elevated: #1c1d21;
+  --bg-well: #0e0f12;
+  --bg-control: #24252a;
+  --bg-control-hover: #2f3137;
+  --bg-panel: rgba(20, 21, 24, 0.93);
+  --bg-glass: rgba(18, 19, 22, 0.9);
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-focus: rgba(249, 207, 0, 0.72);
+
+  /* Typography ramp */
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #6e6e77;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Tripo brand accent & inverse-white active pill syntax */
+  --accent: #f9cf00;
+  --accent-hover: #ffdd33;
+  --accent-ink: #0b0b0d;
+  --pill-active-bg: #f4f4f6;
+  --pill-active-ink: #0b0b0d;
+
+  /* Semantic tones */
+  --danger: #ef4444;
+  --success: #16a34a;
+  --warning: #f59e0b;
+
+  /* Calibrated 5-category node color pills (matches spec & core/catalog.py) */
+  --cat-input: #3c3f46;
+  --cat-image: #2563eb;
+  --cat-model3d: #6d4aff;
+  --cat-process: #0d9488;
+  --cat-output: #16a34a;
+
+  /* Radii & shadows */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.58);
+  --shadow-panel: 0 20px 54px rgba(0, 0, 0, 0.72);
+}

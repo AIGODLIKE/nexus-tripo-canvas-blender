@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Tripo Canvas</title>
+</head>
+<body>
+  <main id="nexus-shell" class="nexus-shell" data-nexus-window data-nexus-hit="rounded">
+    <header id="nexus-topbar" class="nexus-topbar" data-nexus-drag>
+      <div id="topbar-left" class="topbar-group"></div>
+      <div id="topbar-center" class="topbar-group"></div>
+      <div class="topbar-right-wrap">
+        <div id="topbar-right" class="topbar-group"></div>
+        <button
+          id="nexus-close-btn"
+          class="topbar-close-btn"
+          type="button"
+          title="关闭画布窗口"
+          aria-label="关闭窗口"
+          data-nexus-no-drag
+        >×</button>
+      </div>
+    </header>
+    <div id="app-root" class="nexus-body"></div>
+  </main>
+
+  <script src="vendor/nexus-resource-io.js"></script>
+  <script src="vendor/nexus-resource-dom.js"></script>
+  <script src="vendor/nexus-resource-kit.js"></script>
+  <script src="vendor/nexus-file-input-takeover.js"></script>
+  <script src="vendor/nexus-download-takeover.js"></script>
+  <script src="host.js"></script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

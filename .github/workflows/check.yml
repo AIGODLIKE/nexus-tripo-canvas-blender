@@ -1,0 +1,35 @@
+name: Distribution and offline checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Release gate self-tests
+        run: python -B tools/test_release.py
+      - name: Release compliance and framework integrity check
+        run: python -B tools/check_release.py
+      - name: Offline Python unit tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+      - name: Frontend dependency install and typecheck
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+      - name: Verify bundled frontend licenses and manifest sync
+        run: python -B tools/build_frontend.py --check

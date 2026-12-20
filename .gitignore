@@ -1,0 +1,24 @@
+# Local caches, dependencies, runtime data, and build outputs
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+frontend/node_modules/
+.vite/
+*.tsbuildinfo
+canvas_data/
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+*.log
+
+# Local secrets and keys
+.env
+.env.*
+!.env.example
+*.key
+*.pem
