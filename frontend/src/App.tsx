@@ -83,13 +83,22 @@ export const App: React.FC = () => {
   );
 
   const isCanvasActive = Boolean(lifecycle.activeProject);
+  const isEmbeddedEditor = bridge.windowMode === "editor";
 
-  // Sync static outer shell atmosphere class between Home gallery & Canvas editor.
+  // Sync static outer shell atmosphere & host presentation mode (floating window vs Node Editor carrier).
   useEffect(() => {
     const shell = document.getElementById("nexus-shell");
     if (!shell) return;
     shell.classList.toggle("is-canvas-mode", isCanvasActive);
   }, [isCanvasActive]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("is-embedded-editor", isEmbeddedEditor);
+    const shell = document.getElementById("nexus-shell");
+    if (shell) {
+      shell.classList.toggle("is-embedded-editor", isEmbeddedEditor);
+    }
+  }, [isEmbeddedEditor]);
 
   const runningStageText = useMemo(() => {
     if (!lifecycle.activeProject) return "";

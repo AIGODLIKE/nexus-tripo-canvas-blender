@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "nexus_tripo_canvas"
-version = "0.1.0"
+version = "0.2.0"
 name = "Nexus Tripo Canvas"
 tagline = "Node-based AI 3D workflow canvas for Tripo and Blender"
 maintainer = "ACGGIT"
@@ -54,6 +54,7 @@ paths = [
   "blender_bridge/__init__.py",
   "blender_bridge/runtime_host.py",
   "blender_bridge/actions.py",
+  "blender_bridge/node_editor.py",
   "blender_bridge/operators.py",
   "blender_bridge/scene_io.py",
   "blender_bridge/viewport_place.py",

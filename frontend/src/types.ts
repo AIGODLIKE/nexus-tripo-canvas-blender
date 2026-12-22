@@ -280,6 +280,8 @@ export interface StorageStats {
   unusedCandidateCount: number;
 }
 
+export type WindowMode = "floating" | "editor";
+
 export interface BootstrapData {
   catalog: CatalogData;
   templates: TemplateSummary[];
@@ -288,6 +290,7 @@ export interface BootstrapData {
   storageStats: StorageStats;
   selectedObjects: string[];
   resumedNodeRunIds: string[];
+  windowMode?: WindowMode;
 }
 
 export interface ProjectBundle {

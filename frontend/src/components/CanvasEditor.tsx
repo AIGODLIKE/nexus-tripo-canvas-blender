@@ -207,7 +207,9 @@ const CanvasEditorInner: React.FC<CanvasEditorProps> = ({
         height: grp.size.h,
         ...(measured ? { measured } : {}),
         style: { width: grp.size.w, height: grp.size.h },
-        zIndex: -1,
+        // Keep group frames strictly below edges (0) and nodes (0..1000) even when
+        // React Flow adds +1000 via elevateNodesOnSelect while the group is selected.
+        zIndex: -1001,
         selected: actions.selectedGroupIds.includes(grp.id),
         data: {
           groupId: grp.id,

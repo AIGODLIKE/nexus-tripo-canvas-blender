@@ -12,6 +12,12 @@ import bpy.utils.previews
 
 from .blender_bridge.actions import register_bridge_actions
 from .blender_bridge.drop_controls import CONTROL_CLASSES, cancel_active_stretch
+from .blender_bridge.node_editor import (
+    NODE_EDITOR_CLASSES,
+    get_carrier,
+    install_header_override,
+    uninstall_header_override,
+)
 from .blender_bridge.operators import (
     OPERATOR_CLASSES,
     before_file_load,
@@ -43,6 +49,8 @@ def register() -> None:
     _host.icons = icons
     set_host(_host)
 
+    for cls in NODE_EDITOR_CLASSES:
+        bpy.utils.register_class(cls)
     for cls in OPERATOR_CLASSES:
         bpy.utils.register_class(cls)
     for cls in CONTROL_CLASSES:
@@ -51,11 +59,15 @@ def register() -> None:
     bpy.app.handlers.undo_pre.append(before_history)
     bpy.app.handlers.redo_pre.append(before_history)
     bpy.types.VIEW3D_HT_header.append(draw_header)
+    install_header_override()
+    get_carrier().attach(_host)
 
 
 def unregister() -> None:
     global _host
     cancel_active_stretch()
+    get_carrier().detach()
+    uninstall_header_override()
     try:
         bpy.types.VIEW3D_HT_header.remove(draw_header)
     except ValueError:
@@ -72,6 +84,11 @@ def unregister() -> None:
         except RuntimeError:
             pass
     for cls in reversed(OPERATOR_CLASSES):
+        try:
+            bpy.utils.unregister_class(cls)
+        except RuntimeError:
+            pass
+    for cls in reversed(NODE_EDITOR_CLASSES):
         try:
             bpy.utils.unregister_class(cls)
         except RuntimeError:

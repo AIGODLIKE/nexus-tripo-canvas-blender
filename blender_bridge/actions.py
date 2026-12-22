@@ -119,6 +119,7 @@ def act_bootstrap(host: CanvasHost, _data: dict[str, Any], _context: Any) -> dic
         "storageStats": storage.storage_stats(),
         "selectedObjects": host.selected_scene_object_names(),
         "resumedNodeRunIds": resumed_ids,
+        "windowMode": host.window_mode,
     }
 
 

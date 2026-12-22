@@ -18,6 +18,7 @@ from bpy_extras.io_utils import ExportHelper, ImportHelper
 from ..core.media import IMAGE_EXTENSIONS, UPLOAD_MODEL_EXTENSIONS
 from ..nexus_web import WebOperationError
 from .drop_controls import cancel_active_stretch
+from .node_editor import get_carrier
 from .runtime_host import PLUGIN_ID, WINDOW_KEY, CanvasHost
 from .scene_io import import_asset_to_scene
 
@@ -75,6 +76,11 @@ class NEXUS_TRIPO_CANVAS_OT_open_window(bpy.types.Operator):
                 plugin.show_window(WINDOW_KEY)
                 return {"FINISHED"}
 
+            # If currently embedded in a Node Editor area, switch cleanly to the 3D View floating window
+            was_editor_mode = host.window_mode == "editor"
+            if was_editor_mode:
+                get_carrier().suppress_live_editors()
+
             closed = plugin.close_window(WINDOW_KEY)
             if not closed.ok:
                 detail = closed.message or "关闭画布窗口失败"
@@ -84,7 +90,8 @@ class NEXUS_TRIPO_CANVAS_OT_open_window(bpy.types.Operator):
                 return {"CANCELLED"}
             if host.placer is not None:
                 host.placer.cancel()
-            if closed.closed and not retry:
+            host.window_mode = "floating"
+            if closed.closed and not retry and not was_editor_mode:
                 return {"FINISHED"}
 
             if context.window and context.area and context.area.type == "VIEW_3D":
@@ -372,6 +379,7 @@ def before_file_load(_unused) -> None:
         _active_host.opening.clear()
     if _active_host.placer is not None:
         _active_host.placer.close()
+    get_carrier().on_file_load()
 
 
 OPERATOR_CLASSES = (

@@ -14,7 +14,7 @@
   <a href="https://github.com/AIGODLIKE/nexus-tripo-canvas-blender/issues">Issues</a>
 </p>
 
-**Nexus Tripo Canvas** is an independent, open-source Blender 5+ extension built on [Nexus UI Web](https://github.com/AIGODLIKE/NexusUIWeb). It brings a resizable floating node-graph canvas into the 3D Viewport and connects directly to Tripo OpenAPI v3—chaining image generation, multiview, 3D modeling, segmentation, retopology, texturing, rigging, and Blender viewport placement into reusable workflows.
+**Nexus Tripo Canvas** is an independent, open-source Blender 5+ extension built on [Nexus UI Web](https://github.com/AIGODLIKE/NexusUIWeb). It provides both a dedicated **Nexus Tripo Canvas** custom Node Editor and a resizable 3D Viewport floating canvas connected directly to Tripo OpenAPI v3—chaining image generation, multiview, 3D modeling, segmentation, retopology, texturing, rigging, and Blender viewport placement into reusable workflows.
 
 > Note: The canvas UI is currently in Simplified Chinese.
 
@@ -22,14 +22,14 @@
 
 - **Visual Node Workflows & Built-in Templates**: Connect 13 node types or start from 4 ready-made templates (game character pipeline, sketch to 3D print, segment & retexture, and Blender whitebox enhancement), with shareable workflow JSON import/export.
 - **Control & Auto Modes with Credit Safeguards**: Pause at key checkpoints to pick the best candidate in Control mode, or review per-node credit estimates before running in Auto mode, with automatic task recovery if interrupted.
-- **Two-Way Blender Viewport Integration**: Capture selected Blender meshes or viewport frames directly into the canvas, then click to place finished models or image boards back into the scene—hiding the canvas during placement and restoring it anytime from the 3D Viewport header.
-- **Floating Resizable Workspace**: Move and resize the rounded canvas freely over your 3D Viewport, and browse or import locally cached results even when offline.
+- **Two-Way Blender Viewport Integration**: Capture selected Blender meshes or viewport frames directly into the canvas, then click to place finished models or image boards back into the scene—keeping the canvas visible in side-by-side editor layouts, or auto-hiding and restoring it in floating mode.
+- **Custom Node Editor & Floating Workspace**: Switch any Blender area to the dedicated **Nexus Tripo Canvas** editor for an edge-to-edge workspace, or open the centered rounded floating window from the 3D Viewport header; browse and import locally cached results even when offline.
 
 ## Quick Start
 
 1. Download **`nexus_tripo_canvas-<version>.zip`** from [GitHub Releases](https://github.com/AIGODLIKE/nexus-tripo-canvas-blender/releases) (do not use GitHub's automatic source archive).
 2. In Blender 5.0+, go to **Edit → Preferences → Get Extensions → Install from Disk…**, select the ZIP, and enable **Nexus Tripo Canvas**.
-3. Click the canvas icon in the top-right 3D Viewport header. On first launch, follow the prompt to install the shared Nexus UI Web runtime if needed.
+3. Switch any area's Editor Type menu to **Nexus Tripo Canvas** (or click the canvas icon in the top-right 3D Viewport header for the floating window). On first launch, follow the prompt to install the shared Nexus UI Web runtime if needed.
 4. Enable online access in Blender preferences, then click **配置密钥** at the top-right of the canvas to enter your own Tripo OpenAPI key.
 
 > For credential isolation, data handling, and platform verification records, see [Usage &amp; Billing](使用.md). To build the frontend or package from source, see [Development &amp; Source](开发.md).

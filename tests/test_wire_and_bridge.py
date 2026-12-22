@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -422,3 +423,169 @@ class TestBridgeActionsAndRuntimeHost(unittest.TestCase):
             self.assertTrue(spec.size.auto_fit)
             self.assertIsNotNone(spec.placement)
             self.assertIs(spec.transparent, True)
+            self.assertEqual(host.window_mode, "floating")
+
+    def test_open_editor_page_uses_area_fill_and_custom_node_tree_target(self):
+        with TemporaryDirectory() as tmp:
+            host = CanvasHost(package="nexus_tripo_canvas", root=Path(tmp), register_actions=lambda _b, _h: None)
+            captured: dict[str, object] = {}
+
+            class _FakePlugin:
+                def open_window(self, window_key, spec, *, target=None):
+                    captured["window_key"] = window_key
+                    captured["spec"] = spec
+                    captured["target"] = target
+                    return {"ok": True}
+
+            res = host.open_editor_page(_FakePlugin())
+            self.assertEqual(res, {"ok": True})
+            self.assertEqual(host.window_mode, "editor")
+            self.assertEqual(captured["window_key"], "main")
+            spec = captured["spec"]
+            self.assertTrue(spec.size.fill_area)
+            self.assertFalse(spec.size.avoid_side_panels)
+            self.assertIsNone(spec.size.minimum)
+            self.assertFalse(spec.size.resizable)
+            self.assertFalse(spec.size.auto_fit)
+            self.assertIsNone(spec.placement)
+            self.assertIs(spec.transparent, False)
+            target = captured["target"]
+            self.assertEqual(target.scope, "current")
+            self.assertEqual(target.area_type, "NODE_EDITOR")
+            self.assertEqual(target.tree_type, "NexusTripoCanvasTree")
+
+            # Returning ok=False resets window_mode back to floating
+            class _FailResultPlugin:
+                def open_window(self, window_key, spec, *, target=None):
+                    return SimpleNamespace(ok=False, message="runtime missing", hint="")
+
+            fail_res = host.open_editor_page(_FailResultPlugin())
+            self.assertFalse(fail_res.ok)
+            self.assertEqual(host.window_mode, "floating")
+
+            # Raising an exception also resets window_mode back to floating
+            class _BoomPlugin:
+                def open_window(self, window_key, spec, *, target=None):
+                    raise RuntimeError("boom")
+
+            with self.assertRaises(RuntimeError):
+                host.open_editor_page(_BoomPlugin())
+            self.assertEqual(host.window_mode, "floating")
+
+    def test_node_editor_area_lifecycle_classification(self):
+        from nexus_tripo_canvas.blender_bridge.node_editor import (
+            NODE_TREE_ID,
+            is_bound_editor_alive,
+            iter_canvas_editor_areas,
+        )
+
+        class _PtrObj:
+            def __init__(self, ptr: int, **attrs):
+                self._ptr = ptr
+                for k, v in attrs.items():
+                    setattr(self, k, v)
+
+            def as_pointer(self) -> int:
+                return self._ptr
+
+        win_region = SimpleNamespace(type="WINDOW")
+        space_canvas = _PtrObj(301, tree_type=NODE_TREE_ID)
+        space_shader = _PtrObj(302, tree_type="ShaderNodeTree")
+        area_canvas = _PtrObj(
+            201,
+            type="NODE_EDITOR",
+            spaces=SimpleNamespace(active=space_canvas),
+            regions=[win_region],
+        )
+        area_view3d = _PtrObj(202, type="VIEW_3D", spaces=SimpleNamespace(active=_PtrObj(303)), regions=[win_region])
+
+        wm = SimpleNamespace(
+            windows=[_PtrObj(101, screen=SimpleNamespace(show_fullscreen=False, areas=[area_canvas, area_view3d]))]
+        )
+        found = iter_canvas_editor_areas(wm)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0][1].as_pointer(), 201)
+
+        # Alive in normal layout
+        status, updated = is_bound_editor_alive((101, 201, 301), wm)
+        self.assertEqual(status, "alive")
+        self.assertEqual(updated, (101, 201, 301))
+
+        # Alive when fullscreen wraps the same space pointer in a new temporary area pointer
+        area_canvas_fs = _PtrObj(
+            999,
+            type="NODE_EDITOR",
+            spaces=SimpleNamespace(active=space_canvas),
+            regions=[win_region],
+        )
+        wm_canvas_fs = SimpleNamespace(
+            windows=[_PtrObj(101, screen=SimpleNamespace(show_fullscreen=True, areas=[area_canvas_fs]))]
+        )
+        status, updated = is_bound_editor_alive((101, 201, 301), wm_canvas_fs)
+        self.assertEqual(status, "alive")
+        self.assertEqual(updated, (101, 999, 301))
+
+        # Suspended when another area (e.g. 3D View) is fullscreen maximized
+        wm_other_fs = SimpleNamespace(
+            windows=[_PtrObj(101, screen=SimpleNamespace(show_fullscreen=True, areas=[area_view3d]))]
+        )
+        status, _ = is_bound_editor_alive((101, 201, 301), wm_other_fs)
+        self.assertEqual(status, "suspended")
+
+        # Gone when the Node Editor switches from NexusTripoCanvasTree to ShaderNodeTree
+        area_switched_tree = _PtrObj(
+            201,
+            type="NODE_EDITOR",
+            spaces=SimpleNamespace(active=space_shader),
+            regions=[win_region],
+        )
+        wm_switched = SimpleNamespace(
+            windows=[_PtrObj(101, screen=SimpleNamespace(show_fullscreen=False, areas=[area_switched_tree]))]
+        )
+        status, updated = is_bound_editor_alive((101, 201, 301), wm_switched)
+        self.assertEqual(status, "gone")
+        self.assertIsNone(updated)
+
+    def test_node_editor_chrome_suppress_and_restore(self):
+        from nexus_tripo_canvas.blender_bridge.node_editor import (
+            NodeEditorCarrier,
+            _space_has_unwanted_chrome,
+        )
+
+        class _FakeSpace:
+            def __init__(self, ptr: int):
+                self._ptr = ptr
+                self.type = "NODE_EDITOR"
+                self.show_region_ui = True
+                self.show_region_toolbar = True
+                self.overlay = SimpleNamespace(show_overlays=True)
+
+            def as_pointer(self) -> int:
+                return self._ptr
+
+        redraws: list[int] = []
+        space = _FakeSpace(501)
+        area = SimpleNamespace(spaces=[space], tag_redraw=lambda: redraws.append(1))
+        wm = SimpleNamespace(windows=[SimpleNamespace(screen=SimpleNamespace(areas=[area]))])
+        carrier = NodeEditorCarrier()
+
+        self.assertTrue(_space_has_unwanted_chrome(space))
+        carrier._suppress_native_chrome(area, space)
+        self.assertFalse(space.show_region_ui)
+        self.assertFalse(space.show_region_toolbar)
+        self.assertFalse(space.overlay.show_overlays)
+        self.assertFalse(_space_has_unwanted_chrome(space))
+        self.assertEqual(len(redraws), 1)
+
+        # If reopened accidentally, guard detects and suppresses again without losing original saved state
+        space.show_region_ui = True
+        self.assertTrue(_space_has_unwanted_chrome(space))
+        carrier._suppress_native_chrome(area, space)
+        self.assertFalse(space.show_region_ui)
+
+        # Restoring brings back the original user preferences when leaving NexusTripoCanvasTree
+        carrier._restore_chrome_for_spaces({501}, wm)
+        self.assertTrue(space.show_region_ui)
+        self.assertTrue(space.show_region_toolbar)
+        self.assertTrue(space.overlay.show_overlays)
+        self.assertEqual(carrier._saved_chrome, {})

@@ -27,6 +27,7 @@ import type {
   StorageStats,
   TemplateSummary,
   ValidationReport,
+  WindowMode,
 } from "../types";
 
 const EMPTY_CONNECTION: ConnectionSnapshot = {
@@ -80,6 +81,7 @@ export function useCanvasBridge({
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
   const [connection, setConnection] = useState<ConnectionSnapshot>(EMPTY_CONNECTION);
   const [storageStats, setStorageStats] = useState<StorageStats>(EMPTY_STORAGE);
+  const [windowMode, setWindowMode] = useState<WindowMode>("floating");
 
   const pendingPickerTargetRef = useRef<Record<string, string | null>>({});
   const refreshSeqRef = useRef(0);
@@ -104,6 +106,7 @@ export function useCanvasBridge({
         setProjects(boot.projects);
         setConnection(boot.connection);
         setStorageStats(boot.storageStats);
+        setWindowMode(boot.windowMode === "editor" ? "editor" : "floating");
         setBootLoading(false);
 
         if (boot.resumedNodeRunIds.length > 0) {
@@ -276,6 +279,7 @@ export function useCanvasBridge({
     templates,
     connection,
     storageStats,
+    windowMode,
     setStorageStats,
     pendingPickerTargetRef,
     handleSaveKey,

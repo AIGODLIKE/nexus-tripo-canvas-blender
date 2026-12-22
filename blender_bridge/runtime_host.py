@@ -39,6 +39,7 @@ class CanvasHost:
         self.placer: ViewportPlacer | None = None
         self.opening: Any = None
         self.owner_view3d: tuple[int, int] | None = None
+        self.window_mode: str = "floating"
         self._last_import_result: dict[str, Any] | None = None
         self._last_import_error: str | None = None
 
@@ -84,6 +85,7 @@ class CanvasHost:
                 self.get_storage(),
                 on_event=self.enqueue_event,
                 find_view3d=self.find_view3d_context,
+                get_window_mode=lambda: self.window_mode,
             )
         return self.placer
 
@@ -107,32 +109,81 @@ class CanvasHost:
         except Exception:  # noqa: BLE001
             return False
 
+    def _resource_io_spec(self, web: Any) -> Any:
+        return web.resource_io(
+            imports=web.resource_imports(
+                accept=(
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp",
+                    "application/octet-stream",
+                    "application/json",
+                ),
+                sources=("drop", "paste_files", "paste_image"),
+                max_files=16,
+                max_file_bytes=64 * 1024 * 1024,
+                max_batch_bytes=64 * 1024 * 1024,
+            )
+        )
+
     def open_page(self, plugin):
         from ..nexus_web import web
 
+        self.window_mode = "floating"
         spec = web.window(
             web.local_app("web/index.html"),
             title="Nexus Tripo Canvas",
             size=web.window_size((1600, 980), minimum=(760, 500), resizable=True, auto_fit=True),
             placement=web.window_placement("center"),
             transparent=True,
-            resource_io=web.resource_io(
-                imports=web.resource_imports(
-                    accept=(
-                        "image/png",
-                        "image/jpeg",
-                        "image/webp",
-                        "application/octet-stream",
-                        "application/json",
-                    ),
-                    sources=("drop", "paste_files", "paste_image"),
-                    max_files=16,
-                    max_file_bytes=64 * 1024 * 1024,
-                    max_batch_bytes=64 * 1024 * 1024,
-                )
-            ),
+            resource_io=self._resource_io_spec(web),
         )
         return plugin.open_window(WINDOW_KEY, spec)
+
+    def open_editor_page(self, plugin, *, window: Any = None, area: Any = None, region: Any = None):
+        """Open the Canvas edge-to-edge inside a custom Nexus Tripo Canvas Node Editor area."""
+        from ..nexus_web import web
+
+        self.window_mode = "editor"
+        spec = web.window(
+            web.local_app("web/index.html"),
+            title="Nexus Tripo Canvas",
+            size=web.window_fill(avoid_side_panels=False),
+            transparent=False,
+            resource_io=self._resource_io_spec(web),
+        )
+        target = web.area_target(
+            scope="current",
+            area_type="NODE_EDITOR",
+            tree_type="NexusTripoCanvasTree",
+        )
+        try:
+            if window is not None and area is not None and region is not None:
+                import bpy
+
+                with bpy.context.temp_override(window=window, area=area, region=region):
+                    result = plugin.open_window(WINDOW_KEY, spec, target=target)
+            else:
+                result = plugin.open_window(WINDOW_KEY, spec, target=target)
+        except Exception:
+            self.window_mode = "floating"
+            raise
+        if hasattr(result, "ok") and not result.ok:
+            self.window_mode = "floating"
+        return result
+
+    def close_for_mode_switch(self) -> None:
+        """Close the active canvas window and cancel active opening/placement cleanly before switching modes."""
+        if self.opening is not None:
+            self.opening.clear()
+        if self.placer is not None:
+            self.placer.cancel()
+        if self.plugin is not None and not self.plugin.disposed:
+            try:
+                self.plugin.close_window(WINDOW_KEY)
+            except Exception:  # noqa: BLE001
+                pass
+        self.window_mode = "floating"
 
     def find_view3d_context(self):
         """Find the owning 3D Viewport (or any active VIEW_3D) for safe temp_override."""
@@ -413,5 +464,6 @@ class CanvasHost:
             self.plugin = None
         self.storage = None
         self.owner_view3d = None
+        self.window_mode = "floating"
         self.clear_balance_cache()
         self.clear_resumed_accounts()

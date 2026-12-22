@@ -103,12 +103,14 @@ class ViewportPlacer:
         *,
         on_event: Callable[[str, dict[str, Any]], None] | None = None,
         find_view3d: Callable[[], Any] | None = None,
+        get_window_mode: Callable[[], str] | None = None,
     ) -> None:
         self._get_plugin = get_plugin
         self._window_key = window_key
         self._storage = storage
         self._on_event = on_event
         self._find_view3d = find_view3d
+        self._get_window_mode = get_window_mode
         self._active: dict[str, Any] | None = None
         self._marker: tuple[Any, dict[str, Any]] | None = None
         self._handler: Any = None
@@ -292,7 +294,7 @@ class ViewportPlacer:
         return True
 
     def start(self, asset_id: str, *, auto_restore: bool = False) -> dict[str, Any]:
-        """Hide the canvas window and enter native click-to-place with live 3D/board preview."""
+        """Enter native click-to-place with live 3D/board preview (hiding the floating window when not embedded)."""
         import bpy
         from ..nexus_web import WebDragPreview
         from . import image_board
@@ -308,6 +310,12 @@ class ViewportPlacer:
             raise ValueError(
                 f"Blender 暂不支持直接导入 {main_path.suffix.upper()} 格式，请点击“保存到本机”导出文件。"
             )
+
+        window_mode = self._get_window_mode() if self._get_window_mode is not None else "floating"
+        is_editor_mode = window_mode == "editor"
+        view3d = self._find_view3d() if self._find_view3d is not None else None
+        if is_editor_mode and view3d is None:
+            raise ValueError("当前布局没有可见的 3D 视图，请先分出一个 3D 视图后再点选放置（或点击「直接导入」）。")
 
         if is_image:
             self._board = image_board.BoardPreview(main_path)
@@ -325,7 +333,7 @@ class ViewportPlacer:
                 offset=(0.0, 0.0),
             ),
             mode="click",
-            hide_source=True,
+            hide_source=not is_editor_mode,
             validate_target=self._validate_target,
         )
         self._active = {
@@ -340,7 +348,6 @@ class ViewportPlacer:
         )
         # Attach modal input listener for wheel rotation during click-to-place
         try:
-            view3d = self._find_view3d() if self._find_view3d is not None else None
             if view3d is not None:
                 win, area, region = view3d
                 with bpy.context.temp_override(window=win, area=area, region=region):
