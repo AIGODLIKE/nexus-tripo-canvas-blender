@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "nexus_tripo_canvas"
-version = "0.2.0"
+version = "0.2.1"
 name = "Nexus Tripo Canvas"
 tagline = "Node-based AI 3D workflow canvas for Tripo and Blender"
 maintainer = "ACGGIT"
